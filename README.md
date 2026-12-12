@@ -12,8 +12,8 @@ Gigabyte's GiMATE / Control Center are Windows-only; this repo replaces what can
 | 2 | Fn key alone toggled the microphone | **fixed** | HID-BPF driver (+ hwdb rule as fallback) |
 | 3 | Fn+F4 (mic mute) / Fn+F7 / Fn+F10 had no working function | **fixed** | same driver + GNOME shortcuts |
 | 4 | RTX 5060 running on `nouveau` | **installed 2026-12-12**, verify after reboot | `scripts/30-nvidia.sh` (RPM Fusion `akmod-nvidia` 620.85.02, open kernel module) |
-| 5 | Keyboard backlight brightness/colour from Linux | **not solved** | Fn+Space on/off works (firmware). The firmware exposes a level control (`KBLL`) through an unclaimed WMI interface: see [`docs/firmware-wmi.md`](docs/firmware-wmi.md) |
-| 6 | Fan control | **not possible yet** | no Linux driver; the firmware WMI interface does expose fan RPM/duty ([`docs/firmware-wmi.md`](docs/firmware-wmi.md)). Fn+F7 cycles power profiles instead |
+| 5 | Keyboard backlight brightness/colour from Linux | **on/off only (decided to stop)** | Fn+Space on/off works (firmware). The WMI `KBLL` control turned out to be an on/off switch, no brightness steps; colours would need a USB capture from Windows. Details: [`docs/firmware-wmi.md`](docs/firmware-wmi.md) |
+| 6 | Fan control | **not pursued** | no Linux driver; the firmware WMI interface does expose fan RPM/duty ([`docs/firmware-wmi.md`](docs/firmware-wmi.md)). Fn+F7 cycles power profiles instead |
 | 7 | GPU mux (iGPU / dGPU-only display mode) | **no OS control found** | not in the WMI interface; likely a BIOS setting (see the doc) |
 
 ## Restore everything (fresh install or after a problem)

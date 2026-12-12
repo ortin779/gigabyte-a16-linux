@@ -77,4 +77,14 @@ Separate module bound to the write-side object (`ABBC0F75-…`, `WMBD`). Only fu
 `WMBD` has no preamble: case `0xF6` is just `KBLL = Arg2; Return (KBLL)` (EC offset 0x31, one byte).
 2026-12-12: writing 1, 2, 3, 0 was accepted and read back identically through the read-side probe (`0xF6`); the original value `0` was restored.
 `KBLL` does **not** follow Fn+Space (stays 0 while the firmware toggles the light), so it is an OS-set level, not the live on/off state.
-Whether the level has a visible effect (and its real range) is recorded below once observed.
+Owner's observation during the 1, 2, 3, 0 sequence: the light turned **on** at level 1, looked the same at 2 and 3, and turned **off** at 0.
+Conclusion: `KBLL` behaves as an **on/off switch** (0 = off, non-zero = on) with no visible brightness steps, so it is not a brightness control.
+Fn+Space (handled in firmware) already gives on/off, so **no driver was written and none is installed** (the two modules in `kernel/` are experiments only).
+
+### If someone wants brightness levels or colours
+
+- Probably only reachable over the keyboard's own USB vendor channels: HID interfaces 1 and 3 of `0414:8104` (usage pages `0xFF00`/`0xFF01`, 64-byte reports,
+  descriptors in `/sys/bus/hid/devices/0003:0414:8104.0002|0004/report_descriptor`). Nothing public was found for this USB ID (OpenRGB, ite8291r3, kernel HID patches).
+- The practical route is a USB capture (Wireshark + usbmon / USBPcap) of Gigabyte's Windows software changing brightness/colour, as done for the Aorus 15P
+  in [DevPika/aorus-keyboard-rgb](https://github.com/DevPika/aorus-keyboard-rgb). Do not send unknown vendor reports blind.
+- Optional small win if ever wanted: a `kbd_backlight` LED class device with `max_brightness 1` backed by `KBLL`, which would let GNOME turn the light off when idle.
