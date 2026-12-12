@@ -37,9 +37,9 @@ The kernel registers two backlight controls for the one panel:
 | Control | Type | Effect |
 |---|---|---|
 | `/sys/class/backlight/acpi_video0` | firmware (max 49) | **dead**, but GNOME prefers it, so slider and keys did nothing |
-| `/sys/class/backlight/amdgpu_bl2` | raw (max 65535) | the real panel control |
+| `/sys/class/backlight/amdgpu_bl*` | raw (max 65535) | the real panel control (`amdgpu_bl2` before the NVIDIA driver was installed, `amdgpu_bl1` after: the number just follows GPU enumeration) |
 
-`acpi_backlight=native` removes `acpi_video0`, so GNOME uses `amdgpu_bl2`. How it was confirmed: writing to `amdgpu_bl2`
+`acpi_backlight=native` removes `acpi_video0`, so GNOME uses the `amdgpu_bl*` device. How it was confirmed: writing to `amdgpu_bl2` (the name at the time)
 dimmed/brightened the panel; writing to `acpi_video0` did nothing visible. gsd-power also logged
 `backlight_abs_to_percentage: assertion 'max > min' failed` before the fix.
 Fallbacks if it ever regresses: `acpi_backlight=nvidia_wmi_ec` (module exists), remove the arg after a BIOS/kernel update
@@ -112,7 +112,7 @@ The hwdb rule (`/etc/udev/hwdb.d/61-gigabyte-a16-fn.hwdb`) also drops scancode `
 
 ## After a kernel or BIOS update
 
-- Brightness: check `ls /sys/class/backlight` shows only `amdgpu_bl2`; if the keys die, see the fallbacks above.
+- Brightness: check `ls /sys/class/backlight` shows only one `amdgpu_bl*`; if the keys die, see the fallbacks above.
 - Driver: HID-BPF objects are CO-RE, so kernel updates should not need a rebuild. If a BIOS update changes the keyboard
   descriptor sizes, `hid_bpf probe()` stops matching and Fn goes back to the old (mic toggling) behaviour: the hwdb rule still stops
   the toggling. Re-read `report_descriptor` sizes and update `KBD_RDESC_SIZE`/`MISC_RDESC_SIZE`/offsets in the source, then `driver/build.sh` + `sudo scripts/10-system.sh`.
@@ -137,5 +137,8 @@ The packages add `rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouve
 **after a kernel update, wait a few minutes before the first reboot** (`modinfo -F version nvidia` must print a version for the new kernel,
 or run `sudo akmods --force`). Secure Boot was off; with Secure Boot on, the module would need a signing key.
 
-After reboot: `nvidia-smi`, `lspci -k | grep -A3 'RTX 5060'` (driver in use: nvidia), `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status`
+Verified after reboot on 2026-12-12: `nvidia-smi` OK (idle P8, ~3 W), `lspci -k` shows `Kernel driver in use: nvidia`, nouveau not loaded,
+`runtime_status` = `suspended` when idle (note `nvidia-smi` itself wakes the GPU, so read sysfs when checking),
+and `switcherooctl launch -g 1 glxinfo -B` reports the RTX 5060.
+To re-check: `nvidia-smi`, `lspci -k | grep -A3 'RTX 5060'`, `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status`
 (should read `suspended` when idle). Run an app on the dGPU with right-click > "Launch using Discrete Graphics Card" or `switcherooctl launch <app>`.
