@@ -70,3 +70,11 @@ sudo rmmod gigabyte_wmi_probe
 Results on 2026-12-12 (idle, lid open): `0xF6` KBLL = 0, `0xE1` = 26 (CPU/EC temperature, °C), `0xE2/0xE3` = 0, `0xE4/0xE5` fan RPM = 0 (fans stopped), `0xEF` = all ones.
 Calls into non-allowlisted ids (`0x80 0x70 0x46 0xFA 0x03`) were refused by the module. Do **not** call `0x03` (fires a notification) or `0xE6` (touches an I/O port).
 Open question: whether `KBLL` follows the light changed with Fn+Space (firmware) or is only the last level written by the OS.
+
+### Write experiment (`kernel/gigabyte-wmi-kbl-test/`)
+
+Separate module bound to the write-side object (`ABBC0F75-…`, `WMBD`). Only function `0xF6`, only values 0..3, root-only `kbl` file.
+`WMBD` has no preamble: case `0xF6` is just `KBLL = Arg2; Return (KBLL)` (EC offset 0x31, one byte).
+2026-12-12: writing 1, 2, 3, 0 was accepted and read back identically through the read-side probe (`0xF6`); the original value `0` was restored.
+`KBLL` does **not** follow Fn+Space (stays 0 while the firmware toggles the light), so it is an OS-set level, not the live on/off state.
+Whether the level has a visible effect (and its real range) is recorded below once observed.
