@@ -52,3 +52,21 @@ therefore most likely a **BIOS setup option** (or done by Windows tooling throug
    the existing values and understanding the ranges.
 
 Quick prototyping needs an ACPI call tool (e.g. the out-of-tree `acpi_call` module) calling `\_SB.PCI0.AMW0.WMBC`/`WMBD`. Start with reads.
+
+## Prototype: read-only probe module (`kernel/gigabyte-wmi-probe/`)
+
+A tiny kernel module that binds to the read-side WMI object (`ABBC0F6F-…`, ACPI method `WMBC`) and exposes
+`/sys/bus/wmi/devices/ABBC0F6F-8EA1-11D1-00A0-C90629100000-1/fn` (root only). It accepts only an allowlist of
+function ids that are pure `Return (<EC field>)` reads in the DSDT (`0xF6 0xE1 0xE2 0xE3 0xE4 0xE5 0xEF`) and rejects everything else with `EPERM`.
+Build/test (needs `kernel-devel` for the running kernel, Secure Boot off or a signed module):
+
+```sh
+cd kernel/gigabyte-wmi-probe && make
+sudo insmod gigabyte_wmi_probe.ko
+echo 0xF6 | sudo tee /sys/bus/wmi/devices/ABBC0F6F-*/fn && sudo cat /sys/bus/wmi/devices/ABBC0F6F-*/fn
+sudo rmmod gigabyte_wmi_probe
+```
+
+Results on 2026-12-12 (idle, lid open): `0xF6` KBLL = 0, `0xE1` = 26 (CPU/EC temperature, °C), `0xE2/0xE3` = 0, `0xE4/0xE5` fan RPM = 0 (fans stopped), `0xEF` = all ones.
+Calls into non-allowlisted ids (`0x80 0x70 0x46 0xFA 0x03`) were refused by the module. Do **not** call `0x03` (fires a notification) or `0xE6` (touches an I/O port).
+Open question: whether `KBLL` follows the light changed with Fn+Space (firmware) or is only the last level written by the OS.
