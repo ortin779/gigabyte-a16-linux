@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Airplane mode: if any radio is on, switch all off; otherwise switch all on. Bound to Fn+F10 (F14 = XF86Launch5).
 if rfkill -n -o SOFT list | grep -q '^unblocked'; then
 	rfkill block all; icon=airplane-mode-symbolic; msg="On"

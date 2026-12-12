@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Undo everything 10-system.sh and 20-user.sh did. Run with sudo (user parts are removed for $SUDO_USER).
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }

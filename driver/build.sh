@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Compile the HID-BPF driver. Needs: clang bpftool libbpf-devel git (see scripts/00-packages.sh). Run as normal user.
 # Headers come from upstream udev-hid-bpf at the tag that matches the installed loader (see: udev-hid-bpf --version).
 set -eu

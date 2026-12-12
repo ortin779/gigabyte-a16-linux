@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # System-level part (needs root): backlight kernel arg, hwdb rule, HID-BPF driver. Idempotent.
 # Run `driver/build.sh` first (as a normal user), then:  sudo scripts/10-system.sh
 set -eu

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # NVIDIA RTX 5060 driver from RPM Fusion (open kernel module, needed for RTX 50). Run with sudo.
 # STATUS: NOT YET RUN on this machine (as of 2026-12-12). Requires RPM Fusion nonfree enabled; Secure Boot was off.
 set -eu

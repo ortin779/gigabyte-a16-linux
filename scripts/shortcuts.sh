@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # GNOME shortcuts for the Fn keys (run as your normal user, idempotent).
 #   Fn+F4  -> KEY_MICMUTE      handled natively by GNOME (nothing to set)
 #   Fn+F4  -> KEY_MICMUTE      handled natively by GNOME (nothing to set)

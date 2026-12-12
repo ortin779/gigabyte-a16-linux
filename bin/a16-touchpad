@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Toggle the touchpad on/off. Bound to Fn+F9 (F18 = XF86Launch9).
 # The firmware reports Fn+F9 twice ~0.1s apart per press, so triggers within 0.4s of the last one are ignored
 # (otherwise it would toggle off and straight back on).

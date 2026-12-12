@@ -142,3 +142,10 @@ Verified after reboot on 2026-12-12: `nvidia-smi` OK (idle P8, ~3 W), `lspci -k`
 and `switcherooctl launch -g 1 glxinfo -B` reports the RTX 5060.
 To re-check: `nvidia-smi`, `lspci -k | grep -A3 'RTX 5060'`, `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status`
 (should read `suspended` when idle). Run an app on the dGPU with right-click > "Launch using Discrete Graphics Card" or `switcherooctl launch <app>`.
+
+## License
+
+Licensed under the **GNU General Public License, version 2 only** (`GPL-2.0-only`), the same license as the Linux kernel. See [`LICENSE`](LICENSE).
+The HID-BPF driver in `driver/` is a derivative of
+[gustavoguedess/gigabyte-a16-fn-keys](https://github.com/gustavoguedess/gigabyte-a16-fn-keys) (GPL-2.0), kept under the same license.
+Use at your own risk: these changes were made and tested on one laptop (Gigabyte GAMING A16 3VH, BIOS FB0C).

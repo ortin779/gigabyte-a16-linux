@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # User-level part: helper scripts + GNOME shortcuts. Run WITHOUT sudo.
 set -eu
 cd "$(dirname "$0")/.."

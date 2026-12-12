@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Cycle power profile: power-saver -> balanced -> performance (tuned-ppd / power-profiles-daemon D-Bus API).
 # Bound to Fn+F7 (F17 = XF86Launch8) as a stand-in for fan control, which this laptop does not expose to Linux.
 D="--system --dest net.hadess.PowerProfiles --object-path /net/hadess/PowerProfiles"
