@@ -1,0 +1,9 @@
+#!/bin/sh
+# Airplane mode: if any radio is on, switch all off; otherwise switch all on. Bound to Fn+F10 (F14 = XF86Launch5).
+if rfkill -n -o SOFT list | grep -q '^unblocked'; then
+	rfkill block all; icon=airplane-mode-symbolic; msg="On"
+else
+	rfkill unblock all; icon=airplane-mode-disabled-symbolic; msg="Off"
+fi
+notify-send -a "Airplane Mode" -i "$icon" -t 1500 -h boolean:transient:true \
+	-h string:x-canonical-private-synchronous:a16-osd "Airplane Mode" "$msg"

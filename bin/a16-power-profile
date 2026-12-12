@@ -1,0 +1,9 @@
+#!/bin/sh
+# Cycle power profile: power-saver -> balanced -> performance (tuned-ppd / power-profiles-daemon D-Bus API).
+# Bound to Fn+F7 (F17 = XF86Launch8) as a stand-in for fan control, which this laptop does not expose to Linux.
+D="--system --dest net.hadess.PowerProfiles --object-path /net/hadess/PowerProfiles"
+cur=$(gdbus call $D --method org.freedesktop.DBus.Properties.Get net.hadess.PowerProfiles ActiveProfile | sed "s/.*'\(.*\)'.*/\1/")
+case $cur in power-saver) next=balanced; label="Balanced" ;; balanced) next=performance; label="Performance" ;; *) next=power-saver; label="Power Saver" ;; esac
+gdbus call $D --method org.freedesktop.DBus.Properties.Set net.hadess.PowerProfiles ActiveProfile "<'$next'>" >/dev/null
+notify-send -a "Power Mode" -i "power-profile-$next-symbolic" -t 1500 -h boolean:transient:true \
+	-h string:x-canonical-private-synchronous:a16-osd "Power Mode" "$label"

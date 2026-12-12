@@ -1,0 +1,7 @@
+# Gigabyte GAMING A16 3VH internal keyboard (USB 0414:8104).
+# The firmware reports the Fn key itself as F20 (scancode 0x7006f), which
+# desktops treat as "Microphone Mute". Ignore that one scancode.
+# (Fallback: the HID-BPF driver in ../driver already drops it, this keeps working without it.)
+# Undo: delete this file, then: systemd-hwdb update && udevadm trigger --subsystem-match=input
+evdev:input:b0003v0414p8104*
+ KEYBOARD_KEY_7006f=reserved
