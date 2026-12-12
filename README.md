@@ -11,7 +11,7 @@ Gigabyte's GiMATE / Control Center are Windows-only; this repo replaces what can
 | 1 | Screen brightness keys + Quick Settings slider did nothing | **fixed** | kernel arg `acpi_backlight=native` |
 | 2 | Fn key alone toggled the microphone | **fixed** | HID-BPF driver (+ hwdb rule as fallback) |
 | 3 | Fn+F4 (mic mute) / Fn+F7 / Fn+F10 had no working function | **fixed** | same driver + GNOME shortcuts |
-| 4 | RTX 5060 running on `nouveau` | **pending**, script ready | `scripts/30-nvidia.sh` |
+| 4 | RTX 5060 running on `nouveau` | **installed 2026-12-12**, verify after reboot | `scripts/30-nvidia.sh` (RPM Fusion `akmod-nvidia` 620.85.02, open kernel module) |
 | 5 | Keyboard backlight brightness/colour from Linux | **not solved** | Fn+Space on/off works (firmware); levels/colours use a private protocol |
 | 6 | Fan control | **not possible** | the EC exposes no fan interface; Fn+F7 cycles power profiles instead |
 
@@ -128,6 +128,14 @@ The hwdb rule (`/etc/udev/hwdb.d/61-gigabyte-a16-fn.hwdb`) also drops scancode `
 - `evtest` piped through `stdbuf -oL` printed nothing under `pkexec`; plain `evtest | grep` works.
 - `udev-hid-bpf add` loads a driver temporarily (gone on reboot); `udev-hid-bpf install` makes it permanent. Test with `add` first.
 
-## Pending
+## NVIDIA (RTX 5060 Max-Q)
 
-- NVIDIA driver: `sudo scripts/30-nvidia.sh` (RPM Fusion `akmod-nvidia`; RTX 50 needs the open kernel module). Not yet run when this was written.
+`sudo scripts/30-nvidia.sh` installs RPM Fusion `akmod-nvidia` + CUDA + power-management packages and builds the module.
+On 2026-12-12 it built `nvidia 620.85.02` with license `Dual MIT/GPL` (= the open kernel module, required for RTX 50), for kernel 7.3.8.
+The packages add `rd.driver.blacklist=nouveau,nova_core modprobe.blacklist=nouveau,nova_core` to the kernel args, and enable
+`nvidia-suspend/resume/hibernate/powerd`. The `akmods` service rebuilds the module after kernel updates:
+**after a kernel update, wait a few minutes before the first reboot** (`modinfo -F version nvidia` must print a version for the new kernel,
+or run `sudo akmods --force`). Secure Boot was off; with Secure Boot on, the module would need a signing key.
+
+After reboot: `nvidia-smi`, `lspci -k | grep -A3 'RTX 5060'` (driver in use: nvidia), `cat /sys/bus/pci/devices/0000:01:00.0/power/runtime_status`
+(should read `suspended` when idle). Run an app on the dGPU with right-click > "Launch using Discrete Graphics Card" or `switcherooctl launch <app>`.
